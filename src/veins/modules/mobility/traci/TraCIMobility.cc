@@ -136,12 +136,16 @@ void TraCIMobility::handleSelfMsg(cMessage* msg)
 {
     if (msg == startAccidentMsg) {
         getVehicleCommandInterface()->setSpeed(0);
+        // turn RED the car with accident
+        getVehicleCommandInterface()->setColor(TraCIColor(255, 0, 0, 255));
         simtime_t accidentDuration = par("accidentDuration");
         scheduleAt(simTime() + accidentDuration, stopAccidentMsg);
         accidentCount--;
     }
     else if (msg == stopAccidentMsg) {
         getVehicleCommandInterface()->setSpeed(-1);
+        // turn back to YELLOW when accident is over
+        getVehicleCommandInterface()->setColor(TraCIColor(255, 255, 0, 255));
         if (accidentCount > 0) {
             simtime_t accidentInterval = par("accidentInterval");
             scheduleAt(simTime() + accidentInterval, startAccidentMsg);
