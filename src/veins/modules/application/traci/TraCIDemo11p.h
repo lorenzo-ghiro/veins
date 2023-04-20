@@ -23,6 +23,8 @@
 #pragma once
 
 #include "veins/modules/application/ieee80211p/DemoBaseApplLayer.h"
+#include <set>
+#include <tuple>
 
 namespace veins {
 
@@ -31,9 +33,6 @@ namespace veins {
  * A tutorial demo for TraCI. When the car is stopped for longer than 10 seconds
  * it will send a message out to other cars containing the blocked road id.
  * Receiving cars will then trigger a reroute via TraCI.
- * When channel switching between SCH and CCH is enabled on the MAC, the message is
- * instead send out on a service channel following a Service Advertisement
- * on the CCH.
  *
  * @author Christoph Sommer : initial DemoApp
  * @author David Eckhoff : rewriting, moving functionality to DemoBaseApplLayer, adding WSA
@@ -46,8 +45,11 @@ public:
 
 protected:
     simtime_t lastDroveAt;
-    bool sentMessage;
+    bool avoidDuplicates;
     int currentSubscribedServiceId;
+    int TTL;
+    std::set<std::tuple<LAddress::L2Type, omnetpp::simtime_t>> rcvd_messages;
+
 
 protected:
     void onWSM(BaseFrame1609_4* wsm) override;
