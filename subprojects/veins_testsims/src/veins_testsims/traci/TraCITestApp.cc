@@ -933,7 +933,13 @@ void TraCITestApp::performTest(const simtime_t t)
     if (testNumber == testCounter++) {
         if (t == 1) {
             std::list<std::string> changePermissions = traci->lane("44_0").getChangePermissions(TraCIConstants::LANECHANGE_LEFT);
-            assertEqual("(TraCICommandInterface::Lane::getChangePermissions)", 33, changePermissions.size());
+            auto version = traci->getVersion();
+            if (version.first >= 21 && version.second.compare(std::string("SUMO 1.19.0")) != 0) {
+                assertEqual("(TraCICommandInterface::Lane::getChangePermissions)", 33, changePermissions.size());
+            }
+            else {
+                assertEqual("(TraCICommandInterface::Lane::getChangePermissions)", 26, changePermissions.size());
+            }
             assertEqual("(TraCICommandInterface::Lane::getChangePermissions)", "private", *changePermissions.begin());
         }
     }
